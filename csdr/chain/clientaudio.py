@@ -1,5 +1,5 @@
 from csdr.chain import Chain
-from pycsdr.modules import AudioResampler, Convert, AdpcmEncoder, Limit, NoiseFilter
+from pycsdr.modules import AudioResampler, Convert, AdpcmEncoder, Limit, NoiseFilter, ExecModule
 from pycsdr.types import Format
 
 
@@ -40,6 +40,8 @@ class Converter(Chain):
                 ]
             elif format != Format.SHORT:
                 workers += [Convert(format, Format.SHORT)]
+        if not workers:
+            workers.append(ExecModule(format, format, ["/bin/cat"]))
         super().__init__(workers)
 
     def setNrThreshold(self, nrThreshold: int) -> None:
